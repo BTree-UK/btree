@@ -16,6 +16,8 @@ Company number 16621870, registered in England and Wales. Contact: info@btree.uk
 ## ShiftFlow
 
 - [ShiftFlow](https://btree.uk/shiftflow/): Rotas, time and attendance and HR for UK shift-based teams, in one flow. Rotas, clock-ins, timesheets, holiday, documents and HR, with UK working time rules checked before a rota is published.
+- [ShiftFlow Staff on the App Store](https://apps.apple.com/gb/app/shiftflow-staff/id6846094171): The ShiftFlow employee app for iPhone and iPad.
+- [ShiftFlow Staff on Google Play](https://play.google.com/store/apps/details?id=uk.btree.shiftflow): The ShiftFlow employee app for Android.
 - [ShiftFlow for hospitality](https://btree.uk/shiftflow/hospitality/): ShiftFlow rotas, clock-ins and HR for UK restaurants, bars, cafes and hotels: shifts past midnight, live labour cost against sales, food hygiene certificates and open shifts across venues.
 - [ShiftFlow for retail](https://btree.uk/shiftflow/retail/): ShiftFlow rotas, clock-ins and HR for UK retailers: cover for opening hours, seasonal peaks, under-18 Saturday staff and teams that work across branches.
 - [ShiftFlow for care](https://btree.uk/shiftflow/care/): ShiftFlow rotas, clock-ins and HR for UK care providers: round-the-clock rotas, night shifts, Right to Work and visa hour checks, document expiry warnings and secure staff records.

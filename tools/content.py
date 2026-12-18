@@ -134,7 +134,8 @@ SHIFTFLOW_FAQ = [
      "shown, and each rule can be tuned for each site."),
     ("What devices does ShiftFlow work on?",
      "Managers use ShiftFlow in a web browser. Staff clock in on an iPad or Android tablet running the kiosk app, and "
-     "use the employee app on iOS or Android to see shifts, book holiday and swap shifts."),
+     "use the ShiftFlow Staff app to see shifts, book holiday and swap shifts. It is free on the "
+     f'<a href="{APP_STORE}">App Store</a> for iPhone and on <a href="{PLAY_STORE}">Google Play</a> for Android.'),
     ("What happens if the internet goes down?",
      "The kiosk keeps working. Clock-ins are stored on the tablet and sent as soon as the connection returns."),
     ("Can ShiftFlow handle several sites?",
