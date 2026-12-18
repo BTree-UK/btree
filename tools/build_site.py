@@ -13,6 +13,10 @@ COMPANY = {
 COMPANY_LINE = (f'{COMPANY["name"]}. Registered in England and Wales, company number {COMPANY["number"]}. '
                 f'{COMPANY["location"]}.')
 
+# The ShiftFlow employee app ("ShiftFlow Staff", bundle uk.btree.shiftflow) in the app stores.
+APP_STORE = "https://apps.apple.com/gb/app/shiftflow-staff/id6846094171"
+PLAY_STORE = "https://play.google.com/store/apps/details?id=uk.btree.shiftflow"
+
 # Editable copy for FAQs, ShiftFlow industry pages and Insights articles.
 exec((pathlib.Path(__file__).parent / "content.py").read_text(encoding="utf-8"))
 
@@ -392,6 +396,8 @@ def footer(r):
       <nav aria-label="Products"><h4>Products</h4><ul>
         <li><a href="{r}shiftflow/">ShiftFlow</a></li>
         <li><a href="https://shiftflow.btree.uk">ShiftFlow sign in</a></li>
+        <li><a href="{APP_STORE}">ShiftFlow for iPhone</a></li>
+        <li><a href="{PLAY_STORE}">ShiftFlow for Android</a></li>
         <li><span>CRM (coming soon)</span></li>
         <li><span>EventFlow (coming soon)</span></li>
       </ul></nav>
@@ -1048,9 +1054,35 @@ def industries_html():
   </section>'''
 
 
+# ---------- ShiftFlow page: app store buttons ----------
+# Glyphs from Simple Icons (CC0). Inline so the buttons do not depend on any page's sprite.
+APPLE_GLYPH = ('M12.152 6.896c-.948 0-2.415-1.078-3.96-1.04-2.04.027-3.91 1.183-4.961 3.014-2.117 3.675-.546 9.103 '
+    '1.519 12.09 1.013 1.454 2.208 3.09 3.792 3.039 1.52-.065 2.09-.987 3.935-.987 1.831 0 2.35.987 3.96.948 1.637-.026 '
+    '2.676-1.48 3.676-2.948 1.156-1.688 1.636-3.325 1.662-3.415-.039-.013-3.182-1.221-3.22-4.857-.026-3.04 2.48-4.494 '
+    '2.597-4.559-1.429-2.09-3.623-2.324-4.39-2.376-2-.156-3.675 1.09-4.61 1.09zM15.53 3.83c.843-1.012 1.4-2.427 '
+    '1.245-3.83-1.207.052-2.662.805-3.532 1.818-.78.896-1.454 2.338-1.273 3.714 1.338.104 2.715-.688 3.559-1.701')
+PLAY_GLYPH = ('M22.018 13.298l-3.919 2.218-3.515-3.493 3.543-3.521 3.891 2.202a1.49 1.49 0 0 1 0 2.594zM1.337.924a1.486 '
+    '1.486 0 0 0-.112.568v21.017c0 .217.045.419.124.6l11.155-11.087L1.337.924zm12.207 10.065l3.258-3.238L3.45.195a1.466 '
+    '1.466 0 0 0-.946-.179l11.04 10.973zm0 2.067l-11 10.933c.298.036.612-.016.906-.183l13.324-7.54-3.23-3.21z')
+
+
+def store_buttons(variant=""):
+    def btn(url, glyph, small, big):
+        return (f'<a class="store" href="{url}" aria-label="ShiftFlow Staff: {small} {big}">'
+                f'<svg class="store__ico" viewBox="0 0 24 24" aria-hidden="true"><path d="{glyph}"/></svg>'
+                f'<span><small>{small}</small>{big}</span></a>')
+    cls = "stores" + (f" stores--{variant}" if variant else "")
+    return (f'<div class="{cls}">' + btn(APP_STORE, APPLE_GLYPH, "Download on the", "App Store")
+            + btn(PLAY_STORE, PLAY_GLYPH, "Get it on", "Google Play") + '</div>')
+
+
 # ---------- ShiftFlow page: same form, between the contact-form markers ----------
 sf_path = ROOT / "shiftflow/index.html"
 sf_text = sf_path.read_text(encoding="utf-8")
+# Every <!-- stores[:variant] --> ... <!-- /stores --> pair gets the app store buttons.
+sf_text = re.sub(r'<!-- stores(?::(\w+))? -->.*?<!-- /stores -->',
+                 lambda m: m.group(0)[:m.group(0).index("-->") + 3] + store_buttons(m.group(1) or "") + "<!-- /stores -->",
+                 sf_text, flags=re.S)
 start, end = "<!-- contact-form -->", "<!-- /contact-form -->"
 a, b = sf_text.index(start) + len(start), sf_text.index(end)
 sf_text = sf_text[:a] + "\n        " + contact_form("../", "ShiftFlow", "Book a demo") + "\n        " + sf_text[b:]
@@ -1070,6 +1102,12 @@ sf_text = sf_text[:a] + "\n" + seo_tags("../", "ShiftFlow by BTree", SF_DESC, SF
         {"@type": "SoftwareApplication", "@id": SF_URL + "#app", "name": "ShiftFlow", "url": SF_URL, "description": SF_DESC,
          "applicationCategory": "BusinessApplication", "operatingSystem": "Web, iOS, Android",
          "image": SITE + "assets/og/shiftflow.png", "publisher": {"@id": ORG_ID}},
+        {"@type": "MobileApplication", "@id": SF_URL + "#staff-app", "name": "ShiftFlow Staff",
+         "description": "The ShiftFlow employee app: shifts, holiday, shift swaps and documents on staff phones.",
+         "applicationCategory": "BusinessApplication", "operatingSystem": "iOS, Android",
+         "installUrl": [APP_STORE, PLAY_STORE], "sameAs": [APP_STORE, PLAY_STORE],
+         "offers": {"@type": "Offer", "price": "0", "priceCurrency": "GBP"},
+         "isPartOf": {"@id": SF_URL + "#app"}, "publisher": {"@id": ORG_ID}},
         breadcrumbs(("ShiftFlow", SF_URL)), faq_ld(SHIFTFLOW_FAQ)]) + "  " + sf_text[b:]
 sf_text = re.sub(r'assets/js/site\.js(\?v=\w+)?"', f'assets/js/site.js?v={JS_V}"', sf_text)
 sf_text = re.sub(r'(<span>&copy; <span id="year">\d{4}</span> \{btree\}\. All rights reserved\.)(?: <span class="footer__legal">[^<]*</span>)?(</span>)',
@@ -1267,7 +1305,9 @@ llms = [f"# BTree", "",
         "## Services", ""]
 llms += [f"- [{x['name']}]({SITE}services/{x['slug']}/): {x['short']}" for x in SERVICES]
 llms += ["", "## ShiftFlow", "", f"- [ShiftFlow]({SF_URL}): {SF_DESC} Rotas, clock-ins, timesheets, holiday, documents "
-         "and HR, with UK working time rules checked before a rota is published."]
+         "and HR, with UK working time rules checked before a rota is published.",
+         f"- [ShiftFlow Staff on the App Store]({APP_STORE}): The ShiftFlow employee app for iPhone and iPad.",
+         f"- [ShiftFlow Staff on Google Play]({PLAY_STORE}): The ShiftFlow employee app for Android."]
 llms += [f"- [ShiftFlow for {x['short'].lower()}]({SF_URL}{x['slug']}/): {x['desc']}" for x in SF_PAGES]
 llms += ["", "## Insights", ""] + [f"- [{x['title']}]({INS_URL}{x['slug']}/): {x['desc']}" for x in ARTICLES]
 llms += ["", "## Optional", "", f"- [Privacy notice]({SITE}privacy/)", ""]
